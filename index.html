@@ -8,24 +8,116 @@
   <title>Calamity Shadow Skill Tree</title>
 
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/editor.css">
 
   <script src="js/graph.js" defer></script>
+  <script src="js/editor.js" defer></script>
 </head>
 
 <body>
 
-  <div id="canvas-shell">
+  <div id="app">
 
-    <canvas
-      id="graph"
-      aria-label="Scrollable and zoomable dependency grid">
-    </canvas>
+    <!-- Top toolbar -->
+    <header id="toolbar">
+      <div class="toolbar-title">
+        <strong>Shadow Skill Tree</strong>
+        <span>Editor</span>
+      </div>
 
-    <div id="tooltip" role="tooltip"></div>
+      <div class="toolbar-actions">
+        <button class="tool-button active" id="select-mode">
+          Select
+        </button>
 
-    <div id="hint">
-      Drag to pan • Scroll to zoom • Hover a node
-    </div>
+        <button class="tool-button" id="dependency-mode" disabled>
+          Dependencies
+        </button>
+
+        <button class="tool-button" id="exclusion-mode" disabled>
+          Exclusions
+        </button>
+      </div>
+    </header>
+
+    <!-- Main workspace -->
+    <main id="workspace">
+
+      <div id="canvas-shell">
+
+        <canvas
+          id="graph"
+          aria-label="Scrollable and zoomable skill tree">
+        </canvas>
+
+        <div id="tooltip" role="tooltip"></div>
+
+        <div id="hint">
+          Drag to pan • Scroll to zoom • Click a node to select
+        </div>
+
+      </div>
+
+      <!-- Properties sidebar -->
+      <aside id="properties-panel">
+
+        <div class="panel-header">
+          <h2>Node Properties</h2>
+          <span id="node-status">No selection</span>
+        </div>
+
+        <div id="empty-selection">
+          <p>Select a node in the graph to view its properties.</p>
+        </div>
+
+        <div id="node-properties" hidden>
+
+          <section class="property-section">
+
+            <label>Node Index</label>
+            <div id="node-index" class="property-value">
+              --
+            </div>
+
+          </section>
+
+          <section class="property-section">
+
+            <label for="node-name">Button Name</label>
+
+            <input
+              type="text"
+              id="node-name"
+              placeholder="Enter node name"
+              autocomplete="off"
+            >
+            <div id="save-status" aria-live="polite"></div>
+
+          </section>
+
+          <section class="property-section">
+
+            <label>Visibility</label>
+            <div id="node-visibility" class="property-value">
+              Visible
+            </div>
+
+          </section>
+
+          <section class="property-section">
+
+            <label>Dependencies</label>
+            <div id="node-dependencies" class="property-value">
+              Not yet implemented
+            </div>
+
+          </section>
+
+        </div>
+
+      </aside>
+
+    </main>
 
   </div>
 
