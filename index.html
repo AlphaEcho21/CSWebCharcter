@@ -18,10 +18,12 @@
 
   <div id="app">
 
+    <div id="error-message" role="alert" aria-live="assertive" hidden></div>
+
     <!-- Top toolbar -->
     <header id="toolbar">
       <div class="toolbar-title">
-        <strong>Shadow Skill Tree</strong>
+        <strong>Skill Tree</strong>
         <span>Editor</span>
       </div>
 
@@ -30,11 +32,11 @@
           Select
         </button>
 
-        <button class="tool-button" id="dependency-mode" disabled>
+        <button class="tool-button" id="dependency-mode">
           Dependencies
         </button>
 
-        <button class="tool-button" id="exclusion-mode" disabled>
+        <button class="tool-button" id="exclusion-mode">
           Exclusions
         </button>
       </div>
@@ -108,7 +110,16 @@
 
             <label>Dependencies</label>
             <div id="node-dependencies" class="property-value">
-              Not yet implemented
+              None
+            </div>
+
+          </section>
+
+          <section class="property-section">
+
+            <label>Dependents</label>
+            <div id="node-dependents" class="property-value">
+              None
             </div>
 
           </section>

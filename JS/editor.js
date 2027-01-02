@@ -40,9 +40,23 @@ function updateNodeProperties(index) {
 
   status.textContent = `Node ${index}`;
 
-  // Dependencies will be implemented later
+  const dependencies = window.graphData.dependencies
+    .filter(([, dependent]) => dependent === index)
+    .map(([dependency]) => dependency);
+
+  const dependents = window.graphData.dependencies
+    .filter(([dependency]) => dependency === index)
+    .map(([, dependent]) => dependent);
+
   document.getElementById('node-dependencies').textContent =
-    'Not yet implemented';
+    dependencies.length > 0
+      ? dependencies.map(dependency => `Node ${dependency}`).join(', ')
+      : 'None';
+
+  document.getElementById('node-dependents').textContent =
+    dependents.length > 0
+      ? dependents.map(dependent => `Node ${dependent}`).join(', ')
+      : 'None';
 }
 
 let selectedNodeIndex = null;
@@ -51,6 +65,40 @@ let saveTimer = null;
 document.addEventListener('DOMContentLoaded', () => {
   const nameInput = document.getElementById('node-name');
   const saveStatus = document.getElementById('save-status');
+  const selectMode = document.getElementById('select-mode');
+  const dependencyMode = document.getElementById('dependency-mode');
+  const exclusionMode = document.getElementById('exclusion-mode');
+  const hint = document.getElementById('hint');
+
+  exclusionMode.disabled = false;
+  dependencyMode.disabled = false;
+
+  selectMode.addEventListener('click', () => {
+    selectMode.classList.add('active');
+    dependencyMode.classList.remove('active');
+    exclusionMode.classList.remove('active');
+    if (window.setExclusionMode) window.setExclusionMode(false);
+    if (window.setDependencyMode) window.setDependencyMode(false);
+    hint.textContent = 'Drag to pan • Scroll to zoom • Click a node to select';
+  });
+
+  dependencyMode.addEventListener('click', () => {
+    dependencyMode.classList.add('active');
+    selectMode.classList.remove('active');
+    exclusionMode.classList.remove('active');
+    if (window.setExclusionMode) window.setExclusionMode(false);
+    if (window.setDependencyMode) window.setDependencyMode(true);
+    hint.textContent = 'Click a dependency to select • Ctrl for multiple • Shift for a connected range • Del to delete';
+  });
+
+  exclusionMode.addEventListener('click', () => {
+    exclusionMode.classList.add('active');
+    selectMode.classList.remove('active');
+    dependencyMode.classList.remove('active');
+    if (window.setExclusionMode) window.setExclusionMode(true);
+    if (window.setDependencyMode) window.setDependencyMode(false);
+    hint.textContent = 'Click a node to toggle its visibility';
+  });
 
   nameInput.addEventListener('input', () => {
     if (selectedNodeIndex === null) return;

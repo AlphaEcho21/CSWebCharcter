@@ -8,6 +8,8 @@ from urllib.parse import urlparse
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 NODE_NAMES_PATH = os.path.join(ROOT, "nodeNames.json")
+NODE_EXCLUSIONS_PATH = os.path.join(ROOT, "nodeExclusions.json")
+NODE_DEPENDENCIES_PATH = os.path.join(ROOT, "nodeDependencies.json")
 PID_PATH = os.path.join(ROOT, "server.pid")
 
 
@@ -91,21 +93,59 @@ class EditorRequestHandler(BaseHTTPRequestHandler):
         print(f"{self.address_string()} - {format_string % args}", flush=True)
 
     def do_PUT(self):
-        if urlparse(self.path).path != "/nodeNames.json":
+        path = urlparse(self.path).path
+        if path not in (
+            "/nodeNames.json",
+            "/nodeExclusions.json",
+            "/nodeDependencies.json",
+        ):
             self.send_error(404)
             return
 
         try:
             length = int(self.headers.get("Content-Length", "0"))
             payload = json.loads(self.rfile.read(length))
-            if not isinstance(payload, list):
-                raise ValueError("Node names must be a JSON array")
 
-            temporary_path = NODE_NAMES_PATH + ".tmp"
+            if path == "/nodeNames.json":
+                if not isinstance(payload, list):
+                    raise ValueError("Node names must be a JSON array")
+                target_path = NODE_NAMES_PATH
+            elif path == "/nodeExclusions.json":
+                if (
+                    not isinstance(payload, list)
+                    or not all(isinstance(index, int) and not isinstance(index, bool) for index in payload)
+                ):
+                    raise ValueError("Node exclusions must be a JSON array of integer indices")
+                target_path = NODE_EXCLUSIONS_PATH
+            else:
+                if (
+                    not isinstance(payload, list)
+                    or not all(
+                        isinstance(pair, list)
+                        and len(pair) == 2
+                        and all(
+                            isinstance(index, int) and not isinstance(index, bool)
+                            for index in pair
+                        )
+                        for pair in payload
+                    )
+                ):
+                    raise ValueError("Node dependencies must be a JSON array of index pairs")
+
+                relationships = set()
+                for pair in payload:
+                    source, dependent = pair
+                    relationship = tuple(sorted((source, dependent)))
+                    if source == dependent or relationship in relationships:
+                        raise ValueError("Node dependencies cannot contain duplicates, reversed duplicates, or self-dependencies")
+                    relationships.add(relationship)
+                target_path = NODE_DEPENDENCIES_PATH
+
+            temporary_path = target_path + ".tmp"
             with open(temporary_path, "w", encoding="utf-8") as output:
                 json.dump(payload, output, indent=2)
                 output.write("\n")
-            os.replace(temporary_path, NODE_NAMES_PATH)
+            os.replace(temporary_path, target_path)
 
             self.send_response(204)
             self.end_headers()
